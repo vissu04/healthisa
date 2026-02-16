@@ -5,43 +5,81 @@ function createUserMessage(message) {
     messageElement.textContent = message;
     return messageElement;
   }
-  
-  // Function to create a new bot message
+
+//   // Function to create a new bot message
   function createBotMessage(message) {
     var messageElement = document.createElement('div');
     messageElement.classList.add('message', 'bot-message');
     messageElement.textContent = message;
     return messageElement;
   }
+
+// Function to handle user input
+async function handleUserInput() {
+  var userInput = document.getElementById('user-input').value;
+  console.log(createUserMessage(userInput))
   
-  // Function to handle user input
-  function handleUserInput() {
-    var userInput = document.getElementById('user-input');
-    var userMessage = userInput.value;
-    var chatLog = document.getElementById('chat-log');
-  
-    if (userMessage !== '') {
-      chatLog.appendChild(createUserMessage(userMessage));
-      userInput.value = '';
-      chatLog.scrollTop = chatLog.scrollHeight;
-  
-      // Process user message and generate bot response
-      // Replace the code below with your actual logic
-      var botMessage = 'Thank you for your message! Our experts will get back to you soon.';
-      setTimeout(function() {
-        chatLog.appendChild(createBotMessage(botMessage));
-        chatLog.scrollTop = chatLog.scrollHeight;
-      }, 500);
-    }
+  const options = {
+    method: 'POST',
+    headers: {
+      'x-rapidapi-key': '74e08c8d1dmshc3c3b3d2a461171p1baf7fjsnd8f3e40e57e1',
+      'x-rapidapi-host': 'open-ai21.p.rapidapi.com',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      messages: [
+        {
+          role: 'user',
+          content: userInput
+        }
+      ]
+    })
+  };
+  try {
+    const response = await fetch('https://open-ai21.p.rapidapi.com/conversationpalm2', options);
+    const result = await response.text()
+    console.log(result)
+    createBotMessage(result)
+  } catch (err) {
+    console.log(err);
   }
-  
-  // Event listener for send button
-  document.getElementById('send-btn').addEventListener('click', handleUserInput);
-  
-  // Event listener for Enter key press
-  document.getElementById('user-input').addEventListener('keypress', function(event) {
-    if (event.key === 'Enter') {
-      handleUserInput();
-    }
-  });
-  
+}
+
+
+
+
+
+// async function createResponse(message) {
+//   const options = {
+//     method: 'POST',
+//     headers: {
+//       'x-rapidapi-key': '74e08c8d1dmshc3c3b3d2a461171p1baf7fjsnd8f3e40e57e1',
+//       'x-rapidapi-host': 'open-ai21.p.rapidapi.com',
+//       'Content-Type': 'application/json'
+//     },
+//     body: {
+//       messages: [
+//         {
+//           role: 'user',
+//           content: message
+//         }
+//       ]
+//     }
+//   };
+//   try {
+//     const response = await fetch('https://open-ai21.p.rapidapi.com/conversationpalm2', options);
+//     console.log(response.text)
+//   } catch (err) {
+//     console.log(err);
+//   }
+// }
+
+// Event listener for send button
+document.getElementById('send-btn').addEventListener('click', handleUserInput);
+
+// Event listener for Enter key press
+document.getElementById('user-input').addEventListener('keypress', function (event) {
+  if (event.key === 'Enter') {
+    handleUserInput();
+  }
+});
